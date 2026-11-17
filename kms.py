@@ -11,6 +11,10 @@ app = Flask(__name__)
 KEK_MASTER_KEY = AESGCM.generate_key(bit_length=256)
 kms_cipher = AESGCM(KEK_MASTER_KEY)
 
+@app.route('/kms/health', methods=['GET'])
+def health():
+    return jsonify({'status': 'ok', 'service': 'kms', 'kek_loaded': True})
+
 @app.route('/kms/encrypt-dek', methods=['POST'])
 def encrypt_dek():
     # Menerima DEK (Data Encryption Key) mentah dari web server
