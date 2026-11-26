@@ -1,0 +1,11 @@
+skenario,ukuran_label,ukuran_mb,iterasi_diminta,n_ok,n_gagal,latensi_enkripsi_mean_s,latensi_enkripsi_sd_s,latensi_total_mean_s,latensi_total_sd_s,latensi_total_cv_pct,peak_memori_mean_mb,peak_memori_sd_mb,peak_memori_cv_pct,throughput_mean_mbps,throughput_sd_mbps,throughput_cv_pct,integritas_lulus,integritas_gagal,flag,status
+usulan,10 MB,10,30,30,0,0.0295,0.0011,0.0486,0.0011,2.35,35.44,0.0,0.0,205.991,4.651,2.26,30,0,,OK
+konvensional,10 MB,10,30,30,0,0.0466,0.0015,0.0932,0.0027,2.85,63.84,0.13,0.2,107.43,3.039,2.83,30,0,,OK
+usulan,50 MB,50,30,30,0,0.1464,0.0048,0.242,0.006,2.48,35.44,0.0,0.0,206.691,5.002,2.42,30,0,,OK
+konvensional,50 MB,50,30,30,0,0.2353,0.0079,0.4881,0.0124,2.53,183.55,0.15,0.08,102.5,2.475,2.41,30,0,,OK
+usulan,100 MB,100,30,30,0,0.3037,0.023,0.4948,0.0267,5.4,35.44,0.0,0.0,202.63,10.367,5.12,30,0,CV>5%,ERROR
+konvensional,100 MB,100,30,30,0,0.4867,0.021,1.0126,0.0401,3.96,333.46,0.16,0.05,98.906,3.829,3.87,30,0,,OK
+usulan,500 MB,500,30,30,0,1.5847,0.0956,2.5233,0.0965,3.82,35.44,0.0,0.0,198.413,7.052,3.55,30,0,,OK
+konvensional,500 MB,500,30,0,30,,,,,,,,,,,,0,0,OOM,ERROR
+usulan,1 GB,1024,30,30,0,3.574,0.2644,5.8801,0.4383,7.45,35.44,0.0,0.0,175.112,13.459,7.69,30,0,CV>5%,ERROR
+konvensional,1 GB,1024,30,0,30,,,,,,,,,,,,0,0,OOM,ERROR

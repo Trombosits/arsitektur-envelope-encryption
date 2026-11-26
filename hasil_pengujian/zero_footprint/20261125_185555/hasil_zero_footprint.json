@@ -1,0 +1,80 @@
+{
+  "waktu": "2026-11-25T18:56:04",
+  "berkas_uji": "/home/agoy/Desktop/Metopen/Dummy_File/100MB.pdf",
+  "sha256_berkas_uji": "75a40b6e7a40059d838ebe547e2fb88401ccb9b70b17d834265ef16b27d122ee",
+  "ukuran_mb": 100,
+  "iterasi": 3,
+  "variabel": "Y4 - Status Zero-Footprint",
+  "hasil": [
+    {
+      "iterasi": 1,
+      "berkas_uji": "100MB.pdf",
+      "ukuran_mb": 100,
+      "nama_unggahan": "uji-zero-footprint-ac4829dcd7dd.pdf",
+      "status_unggah": 200,
+      "durasi_unggah_s": 2.213,
+      "plaintext_pernah_ke_disk": true,
+      "byte_plaintext_terpantau_maks": 104857600,
+      "jumlah_sampel_pemantauan": 105,
+      "temuan": [
+        {
+          "sumber": "fd_terhapus",
+          "path": "/home/agoy/Desktop/Metopen/arsitektur-envelope-encryption/hasil_pengujian/zero_footprint/20261125_185555/kerja/tmp/#4379559 (deleted)",
+          "ukuran_maks_byte": 104857600,
+          "cuplikan_byte": 65536,
+          "cocok_plaintext": true
+        }
+      ],
+      "residu_setelah_unggah": [],
+      "integritas_sha256": true,
+      "y4_zero_footprint": 0
+    },
+    {
+      "iterasi": 2,
+      "berkas_uji": "100MB.pdf",
+      "ukuran_mb": 100,
+      "nama_unggahan": "uji-zero-footprint-ff7d4ee543b7.pdf",
+      "status_unggah": 200,
+      "durasi_unggah_s": 1.123,
+      "plaintext_pernah_ke_disk": true,
+      "byte_plaintext_terpantau_maks": 104857600,
+      "jumlah_sampel_pemantauan": 72,
+      "temuan": [
+        {
+          "sumber": "fd_terhapus",
+          "path": "/home/agoy/Desktop/Metopen/arsitektur-envelope-encryption/hasil_pengujian/zero_footprint/20261125_185555/kerja/tmp/#4379566 (deleted)",
+          "ukuran_maks_byte": 104857600,
+          "cuplikan_byte": 65536,
+          "cocok_plaintext": true
+        }
+      ],
+      "residu_setelah_unggah": [],
+      "integritas_sha256": true,
+      "y4_zero_footprint": 0
+    },
+    {
+      "iterasi": 3,
+      "berkas_uji": "100MB.pdf",
+      "ukuran_mb": 100,
+      "nama_unggahan": "uji-zero-footprint-85d4d3fe47f8.pdf",
+      "status_unggah": 200,
+      "durasi_unggah_s": 1.095,
+      "plaintext_pernah_ke_disk": true,
+      "byte_plaintext_terpantau_maks": 104857600,
+      "jumlah_sampel_pemantauan": 71,
+      "temuan": [
+        {
+          "sumber": "fd_terhapus",
+          "path": "/home/agoy/Desktop/Metopen/arsitektur-envelope-encryption/hasil_pengujian/zero_footprint/20261125_185555/kerja/tmp/#4379575 (deleted)",
+          "ukuran_maks_byte": 104857600,
+          "cuplikan_byte": 65536,
+          "cocok_plaintext": true
+        }
+      ],
+      "residu_setelah_unggah": [],
+      "integritas_sha256": true,
+      "y4_zero_footprint": 0
+    }
+  ],
+  "y4_zero_footprint": 0
+}
