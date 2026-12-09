@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laporan Benchmark Arsitektur Enkripsi</title>
+<style>
+  :root { color-scheme: light; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0;
+         padding: 32px; color: #1f2933; background: #f7f9fb; }
+  main { max-width: 1000px; margin: 0 auto; background: #fff; padding: 32px 36px;
+          border-radius: 12px; box-shadow: 0 1px 3px rgba(16,24,40,.08); }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 17px; margin: 32px 0 12px; }
+  p.sub { color: #616b76; margin: 0 0 24px; font-size: 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { border: 1px solid #e1e6eb; padding: 7px 9px; text-align: left; }
+  th { background: #f2f5f8; font-weight: 600; }
+  tr.gagal td { background: #fff5f5; }
+  figure { margin: 0 0 28px; }
+  figcaption { font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+  svg { width: 100%; height: auto; background: #fff; }
+  .catatan { font-size: 12.5px; color: #616b76; line-height: 1.6; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Laporan Benchmark Arsitektur Enkripsi</h1>
+  <p class="sub">Chunked-Streaming + Envelope Encryption vs In-Memory Buffering</p>
+  <table><tr><th>mulai</th><td>2026-12-03 01:02:52</td></tr><tr><th>platform</th><td>linux</td></tr><tr><th>python</th><td>3.14.7</td></tr><tr><th>cpu_core</th><td>8</td></tr><tr><th>ram_tersedia_mb</th><td>4141.2</td></tr><tr><th>mode</th><td>end-to-end</td></tr><tr><th>iterasi</th><td>30</td></tr><tr><th>warmup</th><td>1</td></tr><tr><th>chunk_kb</th><td>None</td></tr><tr><th>rlimit_mb</th><td>2369</td></tr><tr><th>envelope</th><td>kms:otomatis</td></tr><tr><th>ambang_cv_pct</th><td>5.0</td></tr></table>
+  <h2>Tabel Komparatif</h2>
+  <table><thead><tr><th>Skenario</th><th>Ukuran</th><th>n</th><th>Latensi enkripsi (s)<br>mean &plusmn; SD</th><th>Latensi dekripsi (s)<br>mean &plusmn; SD</th><th>Latensi total (s)<br>mean &plusmn; SD</th><th>CV latensi (%)</th><th>Peak memori (MB)<br>mean &plusmn; SD</th><th>CV memori (%)</th><th>Throughput enkripsi (MB/s)</th><th>Throughput dekripsi (MB/s)</th><th>Integritas</th><th>Residu</th><th>Status</th></tr></thead><tbody><tr class="gagal"><td>In-Memory Buffering</td><td>10 MB</td><td>30</td><td>0.092 &plusmn; 0.009</td><td>0.067 &plusmn; 0.006</td><td>0.160 &plusmn; 0.013</td><td>8.16</td><td>78.5 &plusmn; 0.16</td><td>0.20</td><td>109.0</td><td>150.4</td><td>30/30</td><td>0</td><td>CV&gt;5%</td></tr><tr class="gagal"><td>Chunked-Streaming + Envelope</td><td>10 MB</td><td>30</td><td>0.078 &plusmn; 0.046</td><td>0.047 &plusmn; 0.005</td><td>0.126 &plusmn; 0.046</td><td>36.72</td><td>49.8 &plusmn; 0.06</td><td>0.12</td><td>146.6</td><td>213.8</td><td>30/30</td><td>0</td><td>CV&gt;5%</td></tr><tr ><td>In-Memory Buffering</td><td>50 MB</td><td>30</td><td>0.412 &plusmn; 0.006</td><td>0.298 &plusmn; 0.009</td><td>0.710 &plusmn; 0.012</td><td>1.62</td><td>213.9 &plusmn; 0.14</td><td>0.07</td><td>121.3</td><td>167.8</td><td>30/30</td><td>0</td><td>OK</td></tr><tr ><td>Chunked-Streaming + Envelope</td><td>50 MB</td><td>30</td><td>0.206 &plusmn; 0.014</td><td>0.115 &plusmn; 0.006</td><td>0.321 &plusmn; 0.016</td><td>4.83</td><td>49.9 &plusmn; 0.09</td><td>0.19</td><td>243.3</td><td>435.7</td><td>30/30</td><td>0</td><td>OK</td></tr><tr ><td>In-Memory Buffering</td><td>100 MB</td><td>30</td><td>0.803 &plusmn; 0.016</td><td>0.583 &plusmn; 0.014</td><td>1.386 &plusmn; 0.023</td><td>1.69</td><td>363.9 &plusmn; 0.15</td><td>0.04</td><td>124.6</td><td>171.6</td><td>30/30</td><td>0</td><td>OK</td></tr><tr ><td>Chunked-Streaming + Envelope</td><td>100 MB</td><td>30</td><td>0.376 &plusmn; 0.009</td><td>0.190 &plusmn; 0.007</td><td>0.566 &plusmn; 0.012</td><td>2.12</td><td>49.8 &plusmn; 0.11</td><td>0.22</td><td>266.0</td><td>527.0</td><td>30/30</td><td>0</td><td>OK</td></tr><tr ><td>In-Memory Buffering</td><td>500 MB</td><td>30</td><td>4.046 &plusmn; 0.100</td><td>2.900 &plusmn; 0.103</td><td>6.945 &plusmn; 0.129</td><td>1.86</td><td>1563.8 &plusmn; 0.15</td><td>0.01</td><td>123.7</td><td>172.6</td><td>30/30</td><td>0</td><td>OK</td></tr><tr ><td>Chunked-Streaming + Envelope</td><td>500 MB</td><td>30</td><td>1.816 &plusmn; 0.033</td><td>0.790 &plusmn; 0.016</td><td>2.606 &plusmn; 0.042</td><td>1.63</td><td>49.8 &plusmn; 0.06</td><td>0.12</td><td>275.4</td><td>633.1</td><td>30/30</td><td>0</td><td>OK</td></tr><tr ><td>In-Memory Buffering</td><td>1 GB</td><td>30</td><td>8.363 &plusmn; 0.248</td><td>5.985 &plusmn; 0.125</td><td>14.348 &plusmn; 0.303</td><td>2.11</td><td>3063.7 &plusmn; 0.15</td><td>0.00</td><td>119.7</td><td>167.2</td><td>30/30</td><td>0</td><td>OK</td></tr><tr ><td>Chunked-Streaming + Envelope</td><td>1 GB</td><td>30</td><td>3.841 &plusmn; 0.063</td><td>1.561 &plusmn; 0.081</td><td>5.402 &plusmn; 0.088</td><td>1.63</td><td>49.9 &plusmn; 0.06</td><td>0.13</td><td>260.4</td><td>642.0</td><td>30/30</td><td>0</td><td>OK</td></tr></tbody></table>
+  <h2>Korelasi Pearson (X1 &rarr; Y)</h2><table><thead><tr><th>Skenario</th><th>Metrik (Y)</th><th>r (X1: ukuran)</th><th>r&sup2;</th><th>p-value</th><th>n (ukuran)</th><th>Catatan</th></tr></thead><tbody><tr><td>Chunked-Streaming + Envelope</td><td>Peak Memory Footprint (MB)</td><td>0.5815</td><td>0.3382</td><td>0.3037</td><td>5</td><td>&mdash;</td></tr><tr><td>Chunked-Streaming + Envelope</td><td>Latensi Enkripsi (detik)</td><td>0.9998</td><td>0.9996</td><td>0.0000</td><td>5</td><td>&mdash;</td></tr><tr><td>Chunked-Streaming + Envelope</td><td>Latensi Dekripsi (detik)</td><td>1.0000</td><td>0.9999</td><td>0.0000</td><td>5</td><td>&mdash;</td></tr><tr><td>Chunked-Streaming + Envelope</td><td>Latensi Total (detik)</td><td>0.9999</td><td>0.9998</td><td>0.0000</td><td>5</td><td>&mdash;</td></tr><tr><td>Chunked-Streaming + Envelope</td><td>Throughput Enkripsi (MB/s)</td><td>0.4762</td><td>0.2268</td><td>0.4174</td><td>5</td><td>&mdash;</td></tr><tr><td>Chunked-Streaming + Envelope</td><td>Throughput Dekripsi (MB/s)</td><td>0.7398</td><td>0.5473</td><td>0.1529</td><td>5</td><td>&mdash;</td></tr><tr><td>In-Memory Buffering</td><td>Peak Memory Footprint (MB)</td><td>0.9999</td><td>0.9998</td><td>0.0000</td><td>5</td><td>&mdash;</td></tr><tr><td>In-Memory Buffering</td><td>Latensi Enkripsi (detik)</td><td>1.0000</td><td>1.0000</td><td>0.0000</td><td>5</td><td>&mdash;</td></tr><tr><td>In-Memory Buffering</td><td>Latensi Dekripsi (detik)</td><td>1.0000</td><td>1.0000</td><td>0.0000</td><td>5</td><td>&mdash;</td></tr><tr><td>In-Memory Buffering</td><td>Latensi Total (detik)</td><td>1.0000</td><td>1.0000</td><td>0.0000</td><td>5</td><td>&mdash;</td></tr><tr><td>In-Memory Buffering</td><td>Throughput Enkripsi (MB/s)</td><td>0.2301</td><td>0.0530</td><td>0.7096</td><td>5</td><td>&mdash;</td></tr><tr><td>In-Memory Buffering</td><td>Throughput Dekripsi (MB/s)</td><td>0.3298</td><td>0.1088</td><td>0.5878</td><td>5</td><td>&mdash;</td></tr></tbody></table>
+  <h2>Grafik</h2>
+  <figure><figcaption>Peak Memory Footprint</figcaption>
+<svg viewBox="0 0 820 380" role="img" aria-label="Peak Memory Footprint">
+<line x1="70" y1="310.0" x2="790" y2="310.0" stroke="#e4e7eb" stroke-width="1"/><text x="62" y="314.0" text-anchor="end" font-size="11" fill="#5b6470">0</text>
+<line x1="70" y1="254.0" x2="790" y2="254.0" stroke="#e4e7eb" stroke-width="1"/><text x="62" y="258.0" text-anchor="end" font-size="11" fill="#5b6470">1000</text>
+<line x1="70" y1="198.0" x2="790" y2="198.0" stroke="#e4e7eb" stroke-width="1"/><text x="62" y="202.0" text-anchor="end" font-size="11" fill="#5b6470">2000</text>
+<line x1="70" y1="142.0" x2="790" y2="142.0" stroke="#e4e7eb" stroke-width="1"/><text x="62" y="146.0" text-anchor="end" font-size="11" fill="#5b6470">3000</text>
+<line x1="70" y1="86.0" x2="790" y2="86.0" stroke="#e4e7eb" stroke-width="1"/><text x="62" y="90.0" text-anchor="end" font-size="11" fill="#5b6470">4000</text>
+<line x1="70" y1="30.0" x2="790" y2="30.0" stroke="#e4e7eb" stroke-width="1"/><text x="62" y="34.0" text-anchor="end" font-size="11" fill="#5b6470">5000</text>
+<line x1="70" y1="30" x2="70" y2="310" stroke="#9aa3ad"/><line x1="70" y1="310" x2="790" y2="310" stroke="#9aa3ad"/><text x="430.0" y="344" text-anchor="middle" font-size="12" fill="#39424e">Ukuran berkas</text><text x="14" y="170.0" text-anchor="middle" font-size="12" fill="#39424e" transform="rotate(-90 14 170.0)">Peak memori (MB)</text>
+<text x="142.0" y="328" text-anchor="middle" font-size="11" fill="#5b6470">10 MB</text>
+<rect x="91.6" y="307.2" width="48.4" height="2.8" fill="#1f77b4" rx="2"><title>Chunked-Streaming + Envelope 10 MB: 49.84 MB</title></rect>
+<rect x="142.0" y="305.6" width="48.4" height="4.4" fill="#d62728" rx="2"><title>In-Memory Buffering 10 MB: 78.48 MB</title></rect>
+<text x="286.0" y="328" text-anchor="middle" font-size="11" fill="#5b6470">50 MB</text>
+<rect x="235.6" y="307.2" width="48.4" height="2.8" fill="#1f77b4" rx="2"><title>Chunked-Streaming + Envelope 50 MB: 49.86 MB</title></rect>
+<rect x="286.0" y="298.0" width="48.4" height="12.0" fill="#d62728" rx="2"><title>In-Memory Buffering 50 MB: 213.89 MB</title></rect>
+<text x="430.0" y="328" text-anchor="middle" font-size="11" fill="#5b6470">100 MB</text>
+<rect x="379.6" y="307.2" width="48.4" height="2.8" fill="#1f77b4" rx="2"><title>Chunked-Streaming + Envelope 100 MB: 49.84 MB</title></rect>
+<rect x="430.0" y="289.6" width="48.4" height="20.4" fill="#d62728" rx="2"><title>In-Memory Buffering 100 MB: 363.88 MB</title></rect>
+<text x="574.0" y="328" text-anchor="middle" font-size="11" fill="#5b6470">500 MB</text>
+<rect x="523.6" y="307.2" width="48.4" height="2.8" fill="#1f77b4" rx="2"><title>Chunked-Streaming + Envelope 500 MB: 49.85 MB</title></rect>
+<rect x="574.0" y="222.4" width="48.4" height="87.6" fill="#d62728" rx="2"><title>In-Memory Buffering 500 MB: 1563.77 MB</title></rect>
+<text x="718.0" y="328" text-anchor="middle" font-size="11" fill="#5b6470">1 GB</text>
+<rect x="667.6" y="307.2" width="48.4" height="2.8" fill="#1f77b4" rx="2"><title>Chunked-Streaming + Envelope 1 GB: 49.86 MB</title></rect>
+<rect x="718.0" y="138.4" width="48.4" height="171.6" fill="#d62728" rx="2"><title>In-Memory Buffering 1 GB: 3063.71 MB</title></rect>
+<rect x="570" y="31" width="12" height="12" fill="#1f77b4" rx="2"/><text x="588" y="41" font-size="12" fill="#39424e">Chunked-Streaming + Envelope</text>
+<rect x="570" y="49" width="12" height="12" fill="#d62728" rx="2"/><text x="588" y="59" font-size="12" fill="#39424e">In-Memory Buffering</text>
+</svg></figure>
+<figure><figcaption>Latensi Enkripsi</figcaption>
+<svg viewBox="0 0 820 380" role="img" aria-label="Latensi Enkripsi">
+<line x1="70" y1="310.0" x2="790" y2="310.0" stroke="#e4e7eb" stroke-width="1"/><text x="62" y="314.0" text-anchor="end" font-size="11" fill="#5b6470">0.0</text>
+<line x1="70" y1="254.0" x2="790" y2="254.0" stroke="#e4e7eb" stroke-width="1"/><text x="62" y="258.0" text-anchor="end" font-size="11" fill="#5b6470">2.0</text>
+<line x1="70" y1="198.0" x2="790" y2="198.0" stroke="#e4e7eb" stroke-width="1"/><text x="62" y="202.0" text-anchor="end" font-size="11" fill="#5b6470">4.0</text>
+<line x1="70" y1="142.0" x2="790" y2="142.0" stroke="#e4e7eb" stroke-width="1"/><text x="62" y="146.0" text-anchor="end" font-size="11" fill="#5b6470">6.0</text>
+<line x1="70" y1="86.0" x2="790" y2="86.0" stroke="#e4e7eb" stroke-width="1"/><text x="62" y="90.0" text-anchor="end" font-size="11" fill="#5b6470">8.0</text>
+<line x1="70" y1="30.0" x2="790" y2="30.0" stroke="#e4e7eb" stroke-width="1"/><text x="62" y="34.0" text-anchor="end" font-size="11" fill="#5b6470">10.0</text>
+<line x1="70" y1="30" x2="70" y2="310" stroke="#9aa3ad"/><line x1="70" y1="310" x2="790" y2="310" stroke="#9aa3ad"/><text x="430.0" y="344" text-anchor="middle" font-size="12" fill="#39424e">Ukuran berkas</text><text x="14" y="170.0" text-anchor="middle" font-size="12" fill="#39424e" transform="rotate(-90 14 170.0)">Latensi enkripsi (detik)</text>
+<text x="142.0" y="328" text-anchor="middle" font-size="11" fill="#5b6470">10 MB</text>
+<text x="286.0" y="328" text-anchor="middle" font-size="11" fill="#5b6470">50 MB</text>
+<text x="430.0" y="328" text-anchor="middle" font-size="11" fill="#5b6470">100 MB</text>
+<text x="574.0" y="328" text-anchor="middle" font-size="11" fill="#5b6470">500 MB</text>
+<text x="718.0" y="328" text-anchor="middle" font-size="11" fill="#5b6470">1 GB</text>
+<polyline points="142.0,307.8 286.0,304.2 430.0,299.5 574.0,259.1 718.0,202.5" fill="none" stroke="#1f77b4" stroke-width="2.5"/>
+<circle cx="142.0" cy="307.8" r="4" fill="#1f77b4"><title>Chunked-Streaming + Envelope 10 MB: 0.08 detik</title></circle>
+<circle cx="286.0" cy="304.2" r="4" fill="#1f77b4"><title>Chunked-Streaming + Envelope 50 MB: 0.21 detik</title></circle>
+<circle cx="430.0" cy="299.5" r="4" fill="#1f77b4"><title>Chunked-Streaming + Envelope 100 MB: 0.38 detik</title></circle>
+<circle cx="574.0" cy="259.1" r="4" fill="#1f77b4"><title>Chunked-Streaming + Envelope 500 MB: 1.82 detik</title></circle>
+<circle cx="718.0" cy="202.5" r="4" fill="#1f77b4"><title>Chunked-Streaming + Envelope 1 GB: 3.84 detik</title></circle>
+<polyline points="142.0,307.4 286.0,298.5 430.0,287.5 574.0,196.7 718.0,75.8" fill="none" stroke="#d62728" stroke-width="2.5"/>
+<circle cx="142.0" cy="307.4" r="4" fill="#d62728"><title>In-Memory Buffering 10 MB: 0.09 detik</title></circle>
+<circle cx="286.0" cy="298.5" r="4" fill="#d62728"><title>In-Memory Buffering 50 MB: 0.41 detik</title></circle>
+<circle cx="430.0" cy="287.5" r="4" fill="#d62728"><title>In-Memory Buffering 100 MB: 0.80 detik</title></circle>
+<circle cx="574.0" cy="196.7" r="4" fill="#d62728"><title>In-Memory Buffering 500 MB: 4.05 detik</title></circle>
+<circle cx="718.0" cy="75.8" r="4" fill="#d62728"><title>In-Memory Buffering 1 GB: 8.36 detik</title></circle>
+<rect x="570" y="31" width="12" height="12" fill="#1f77b4" rx="2"/><text x="588" y="41" font-size="12" fill="#39424e">Chunked-Streaming + Envelope</text>
+<rect x="570" y="49" width="12" height="12" fill="#d62728" rx="2"/><text x="588" y="59" font-size="12" fill="#39424e">In-Memory Buffering</text>
+</svg></figure>
+<figure><figcaption>Latensi Dekripsi</figcaption>
+<svg viewBox="0 0 820 380" role="img" aria-label="Latensi Dekripsi">
+<line x1="70" y1="310.0" x2="790" y2="310.0" stroke="#e4e7eb" stroke-width="1"/><text x="62" y="314.0" text-anchor="end" font-size="11" fill="#5b6470">0.0</text>
+<line x1="70" y1="254.0" x2="790" y2="254.0" stroke="#e4e7eb" stroke-width="1"/><text x="62" y="258.0" text-anchor="end" font-size="11" fill="#5b6470">2.0</text>
+<line x1="70" y1="198.0" x2="790" y2="198.0" stroke="#e4e7eb" stroke-width="1"/><text x="62" y="202.0" text-anchor="end" font-size="11" fill="#5b6470">4.0</text>
+<line x1="70" y1="142.0" x2="790" y2="142.0" stroke="#e4e7eb" stroke-width="1"/><text x="62" y="146.0" text-anchor="end" font-size="11" fill="#5b6470">6.0</text>
+<line x1="70" y1="86.0" x2="790" y2="86.0" stroke="#e4e7eb" stroke-width="1"/><text x="62" y="90.0" text-anchor="end" font-size="11" fill="#5b6470">8.0</text>
+<line x1="70" y1="30.0" x2="790" y2="30.0" stroke="#e4e7eb" stroke-width="1"/><text x="62" y="34.0" text-anchor="end" font-size="11" fill="#5b6470">10.0</text>
+<line x1="70" y1="30" x2="70" y2="310" stroke="#9aa3ad"/><line x1="70" y1="310" x2="790" y2="310" stroke="#9aa3ad"/><text x="430.0" y="344" text-anchor="middle" font-size="12" fill="#39424e">Ukuran berkas</text><text x="14" y="170.0" text-anchor="middle" font-size="12" fill="#39424e" transform="rotate(-90 14 170.0)">Latensi dekripsi (detik)</text>
+<text x="142.0" y="328" text-anchor="middle" font-size="11" fill="#5b6470">10 MB</text>
+<text x="286.0" y="328" text-anchor="middle" font-size="11" fill="#5b6470">50 MB</text>
+<text x="430.0" y="328" text-anchor="middle" font-size="11" fill="#5b6470">100 MB</text>
+<text x="574.0" y="328" text-anchor="middle" font-size="11" fill="#5b6470">500 MB</text>
+<text x="718.0" y="328" text-anchor="middle" font-size="11" fill="#5b6470">1 GB</text>
+<polyline points="142.0,308.7 286.0,306.8 430.0,304.7 574.0,287.9 718.0,266.3" fill="none" stroke="#1f77b4" stroke-width="2.5"/>
+<circle cx="142.0" cy="308.7" r="4" fill="#1f77b4"><title>Chunked-Streaming + Envelope 10 MB: 0.05 detik</title></circle>
+<circle cx="286.0" cy="306.8" r="4" fill="#1f77b4"><title>Chunked-Streaming + Envelope 50 MB: 0.12 detik</title></circle>
+<circle cx="430.0" cy="304.7" r="4" fill="#1f77b4"><title>Chunked-Streaming + Envelope 100 MB: 0.19 detik</title></circle>
+<circle cx="574.0" cy="287.9" r="4" fill="#1f77b4"><title>Chunked-Streaming + Envelope 500 MB: 0.79 detik</title></circle>
+<circle cx="718.0" cy="266.3" r="4" fill="#1f77b4"><title>Chunked-Streaming + Envelope 1 GB: 1.56 detik</title></circle>
+<polyline points="142.0,308.1 286.0,301.7 430.0,293.7 574.0,228.8 718.0,142.4" fill="none" stroke="#d62728" stroke-width="2.5"/>
+<circle cx="142.0" cy="308.1" r="4" fill="#d62728"><title>In-Memory Buffering 10 MB: 0.07 detik</title></circle>
+<circle cx="286.0" cy="301.7" r="4" fill="#d62728"><title>In-Memory Buffering 50 MB: 0.30 detik</title></circle>
+<circle cx="430.0" cy="293.7" r="4" fill="#d62728"><title>In-Memory Buffering 100 MB: 0.58 detik</title></circle>
+<circle cx="574.0" cy="228.8" r="4" fill="#d62728"><title>In-Memory Buffering 500 MB: 2.90 detik</title></circle>
+<circle cx="718.0" cy="142.4" r="4" fill="#d62728"><title>In-Memory Buffering 1 GB: 5.99 detik</title></circle>
+<rect x="570" y="31" width="12" height="12" fill="#1f77b4" rx="2"/><text x="588" y="41" font-size="12" fill="#39424e">Chunked-Streaming + Envelope</text>
+<rect x="570" y="49" width="12" height="12" fill="#d62728" rx="2"/><text x="588" y="59" font-size="12" fill="#39424e">In-Memory Buffering</text>
+</svg></figure>
+<figure><figcaption>Latensi Pemrosesan Total</figcaption>
+<svg viewBox="0 0 820 380" role="img" aria-label="Latensi Pemrosesan Total">
+<line x1="70" y1="310.0" x2="790" y2="310.0" stroke="#e4e7eb" stroke-width="1"/><text x="62" y="314.0" text-anchor="end" font-size="11" fill="#5b6470">0.0</text>
+<line x1="70" y1="254.0" x2="790" y2="254.0" stroke="#e4e7eb" stroke-width="1"/><text x="62" y="258.0" text-anchor="end" font-size="11" fill="#5b6470">5.0</text>
+<line x1="70" y1="198.0" x2="790" y2="198.0" stroke="#e4e7eb" stroke-width="1"/><text x="62" y="202.0" text-anchor="end" font-size="11" fill="#5b6470">10.0</text>
+<line x1="70" y1="142.0" x2="790" y2="142.0" stroke="#e4e7eb" stroke-width="1"/><text x="62" y="146.0" text-anchor="end" font-size="11" fill="#5b6470">15.0</text>
+<line x1="70" y1="86.0" x2="790" y2="86.0" stroke="#e4e7eb" stroke-width="1"/><text x="62" y="90.0" text-anchor="end" font-size="11" fill="#5b6470">20.0</text>
+<line x1="70" y1="30.0" x2="790" y2="30.0" stroke="#e4e7eb" stroke-width="1"/><text x="62" y="34.0" text-anchor="end" font-size="11" fill="#5b6470">25.0</text>
+<line x1="70" y1="30" x2="70" y2="310" stroke="#9aa3ad"/><line x1="70" y1="310" x2="790" y2="310" stroke="#9aa3ad"/><text x="430.0" y="344" text-anchor="middle" font-size="12" fill="#39424e">Ukuran berkas</text><text x="14" y="170.0" text-anchor="middle" font-size="12" fill="#39424e" transform="rotate(-90 14 170.0)">Latensi total (detik)</text>
+<text x="142.0" y="328" text-anchor="middle" font-size="11" fill="#5b6470">10 MB</text>
+<text x="286.0" y="328" text-anchor="middle" font-size="11" fill="#5b6470">50 MB</text>
+<text x="430.0" y="328" text-anchor="middle" font-size="11" fill="#5b6470">100 MB</text>
+<text x="574.0" y="328" text-anchor="middle" font-size="11" fill="#5b6470">500 MB</text>
+<text x="718.0" y="328" text-anchor="middle" font-size="11" fill="#5b6470">1 GB</text>
+<polyline points="142.0,308.6 286.0,306.4 430.0,303.7 574.0,280.8 718.0,249.5" fill="none" stroke="#1f77b4" stroke-width="2.5"/>
+<circle cx="142.0" cy="308.6" r="4" fill="#1f77b4"><title>Chunked-Streaming + Envelope 10 MB: 0.13 detik</title></circle>
+<circle cx="286.0" cy="306.4" r="4" fill="#1f77b4"><title>Chunked-Streaming + Envelope 50 MB: 0.32 detik</title></circle>
+<circle cx="430.0" cy="303.7" r="4" fill="#1f77b4"><title>Chunked-Streaming + Envelope 100 MB: 0.57 detik</title></circle>
+<circle cx="574.0" cy="280.8" r="4" fill="#1f77b4"><title>Chunked-Streaming + Envelope 500 MB: 2.61 detik</title></circle>
+<circle cx="718.0" cy="249.5" r="4" fill="#1f77b4"><title>Chunked-Streaming + Envelope 1 GB: 5.40 detik</title></circle>
+<polyline points="142.0,308.2 286.0,302.0 430.0,294.5 574.0,232.2 718.0,149.3" fill="none" stroke="#d62728" stroke-width="2.5"/>
+<circle cx="142.0" cy="308.2" r="4" fill="#d62728"><title>In-Memory Buffering 10 MB: 0.16 detik</title></circle>
+<circle cx="286.0" cy="302.0" r="4" fill="#d62728"><title>In-Memory Buffering 50 MB: 0.71 detik</title></circle>
+<circle cx="430.0" cy="294.5" r="4" fill="#d62728"><title>In-Memory Buffering 100 MB: 1.39 detik</title></circle>
+<circle cx="574.0" cy="232.2" r="4" fill="#d62728"><title>In-Memory Buffering 500 MB: 6.95 detik</title></circle>
+<circle cx="718.0" cy="149.3" r="4" fill="#d62728"><title>In-Memory Buffering 1 GB: 14.35 detik</title></circle>
+<rect x="570" y="31" width="12" height="12" fill="#1f77b4" rx="2"/><text x="588" y="41" font-size="12" fill="#39424e">Chunked-Streaming + Envelope</text>
+<rect x="570" y="49" width="12" height="12" fill="#d62728" rx="2"/><text x="588" y="59" font-size="12" fill="#39424e">In-Memory Buffering</text>
+</svg></figure>
+<figure><figcaption>Throughput Enkripsi</figcaption>
+<svg viewBox="0 0 820 380" role="img" aria-label="Throughput Enkripsi">
+<line x1="70" y1="310.0" x2="790" y2="310.0" stroke="#e4e7eb" stroke-width="1"/><text x="62" y="314.0" text-anchor="end" font-size="11" fill="#5b6470">0</text>
+<line x1="70" y1="254.0" x2="790" y2="254.0" stroke="#e4e7eb" stroke-width="1"/><text x="62" y="258.0" text-anchor="end" font-size="11" fill="#5b6470">100</text>
+<line x1="70" y1="198.0" x2="790" y2="198.0" stroke="#e4e7eb" stroke-width="1"/><text x="62" y="202.0" text-anchor="end" font-size="11" fill="#5b6470">200</text>
+<line x1="70" y1="142.0" x2="790" y2="142.0" stroke="#e4e7eb" stroke-width="1"/><text x="62" y="146.0" text-anchor="end" font-size="11" fill="#5b6470">300</text>
+<line x1="70" y1="86.0" x2="790" y2="86.0" stroke="#e4e7eb" stroke-width="1"/><text x="62" y="90.0" text-anchor="end" font-size="11" fill="#5b6470">400</text>
+<line x1="70" y1="30.0" x2="790" y2="30.0" stroke="#e4e7eb" stroke-width="1"/><text x="62" y="34.0" text-anchor="end" font-size="11" fill="#5b6470">500</text>
+<line x1="70" y1="30" x2="70" y2="310" stroke="#9aa3ad"/><line x1="70" y1="310" x2="790" y2="310" stroke="#9aa3ad"/><text x="430.0" y="344" text-anchor="middle" font-size="12" fill="#39424e">Ukuran berkas</text><text x="14" y="170.0" text-anchor="middle" font-size="12" fill="#39424e" transform="rotate(-90 14 170.0)">Throughput enkripsi (MB/s)</text>
+<text x="142.0" y="328" text-anchor="middle" font-size="11" fill="#5b6470">10 MB</text>
+<text x="286.0" y="328" text-anchor="middle" font-size="11" fill="#5b6470">50 MB</text>
+<text x="430.0" y="328" text-anchor="middle" font-size="11" fill="#5b6470">100 MB</text>
+<text x="574.0" y="328" text-anchor="middle" font-size="11" fill="#5b6470">500 MB</text>
+<text x="718.0" y="328" text-anchor="middle" font-size="11" fill="#5b6470">1 GB</text>
+<polyline points="142.0,227.9 286.0,173.7 430.0,161.0 574.0,155.8 718.0,164.2" fill="none" stroke="#1f77b4" stroke-width="2.5"/>
+<circle cx="142.0" cy="227.9" r="4" fill="#1f77b4"><title>Chunked-Streaming + Envelope 10 MB: 146.57 MB/s</title></circle>
+<circle cx="286.0" cy="173.7" r="4" fill="#1f77b4"><title>Chunked-Streaming + Envelope 50 MB: 243.34 MB/s</title></circle>
+<circle cx="430.0" cy="161.0" r="4" fill="#1f77b4"><title>Chunked-Streaming + Envelope 100 MB: 266.02 MB/s</title></circle>
+<circle cx="574.0" cy="155.8" r="4" fill="#1f77b4"><title>Chunked-Streaming + Envelope 500 MB: 275.37 MB/s</title></circle>
+<circle cx="718.0" cy="164.2" r="4" fill="#1f77b4"><title>Chunked-Streaming + Envelope 1 GB: 260.43 MB/s</title></circle>
+<polyline points="142.0,248.9 286.0,242.0 430.0,240.2 574.0,240.8 718.0,243.0" fill="none" stroke="#d62728" stroke-width="2.5"/>
+<circle cx="142.0" cy="248.9" r="4" fill="#d62728"><title>In-Memory Buffering 10 MB: 109.03 MB/s</title></circle>
+<circle cx="286.0" cy="242.0" r="4" fill="#d62728"><title>In-Memory Buffering 50 MB: 121.35 MB/s</title></circle>
+<circle cx="430.0" cy="240.2" r="4" fill="#d62728"><title>In-Memory Buffering 100 MB: 124.60 MB/s</title></circle>
+<circle cx="574.0" cy="240.8" r="4" fill="#d62728"><title>In-Memory Buffering 500 MB: 123.66 MB/s</title></circle>
+<circle cx="718.0" cy="243.0" r="4" fill="#d62728"><title>In-Memory Buffering 1 GB: 119.67 MB/s</title></circle>
+<rect x="570" y="31" width="12" height="12" fill="#1f77b4" rx="2"/><text x="588" y="41" font-size="12" fill="#39424e">Chunked-Streaming + Envelope</text>
+<rect x="570" y="49" width="12" height="12" fill="#d62728" rx="2"/><text x="588" y="59" font-size="12" fill="#39424e">In-Memory Buffering</text>
+</svg></figure>
+<figure><figcaption>Throughput Dekripsi</figcaption>
+<svg viewBox="0 0 820 380" role="img" aria-label="Throughput Dekripsi">
+<line x1="70" y1="310.0" x2="790" y2="310.0" stroke="#e4e7eb" stroke-width="1"/><text x="62" y="314.0" text-anchor="end" font-size="11" fill="#5b6470">0</text>
+<line x1="70" y1="254.0" x2="790" y2="254.0" stroke="#e4e7eb" stroke-width="1"/><text x="62" y="258.0" text-anchor="end" font-size="11" fill="#5b6470">200</text>
+<line x1="70" y1="198.0" x2="790" y2="198.0" stroke="#e4e7eb" stroke-width="1"/><text x="62" y="202.0" text-anchor="end" font-size="11" fill="#5b6470">400</text>
+<line x1="70" y1="142.0" x2="790" y2="142.0" stroke="#e4e7eb" stroke-width="1"/><text x="62" y="146.0" text-anchor="end" font-size="11" fill="#5b6470">600</text>
+<line x1="70" y1="86.0" x2="790" y2="86.0" stroke="#e4e7eb" stroke-width="1"/><text x="62" y="90.0" text-anchor="end" font-size="11" fill="#5b6470">800</text>
+<line x1="70" y1="30.0" x2="790" y2="30.0" stroke="#e4e7eb" stroke-width="1"/><text x="62" y="34.0" text-anchor="end" font-size="11" fill="#5b6470">1000</text>
+<line x1="70" y1="30" x2="70" y2="310" stroke="#9aa3ad"/><line x1="70" y1="310" x2="790" y2="310" stroke="#9aa3ad"/><text x="430.0" y="344" text-anchor="middle" font-size="12" fill="#39424e">Ukuran berkas</text><text x="14" y="170.0" text-anchor="middle" font-size="12" fill="#39424e" transform="rotate(-90 14 170.0)">Throughput dekripsi (MB/s)</text>
+<text x="142.0" y="328" text-anchor="middle" font-size="11" fill="#5b6470">10 MB</text>
+<text x="286.0" y="328" text-anchor="middle" font-size="11" fill="#5b6470">50 MB</text>
+<text x="430.0" y="328" text-anchor="middle" font-size="11" fill="#5b6470">100 MB</text>
+<text x="574.0" y="328" text-anchor="middle" font-size="11" fill="#5b6470">500 MB</text>
+<text x="718.0" y="328" text-anchor="middle" font-size="11" fill="#5b6470">1 GB</text>
+<polyline points="142.0,250.1 286.0,188.0 430.0,162.4 574.0,132.7 718.0,130.2" fill="none" stroke="#1f77b4" stroke-width="2.5"/>
+<circle cx="142.0" cy="250.1" r="4" fill="#1f77b4"><title>Chunked-Streaming + Envelope 10 MB: 213.84 MB/s</title></circle>
+<circle cx="286.0" cy="188.0" r="4" fill="#1f77b4"><title>Chunked-Streaming + Envelope 50 MB: 435.74 MB/s</title></circle>
+<circle cx="430.0" cy="162.4" r="4" fill="#1f77b4"><title>Chunked-Streaming + Envelope 100 MB: 527.00 MB/s</title></circle>
+<circle cx="574.0" cy="132.7" r="4" fill="#1f77b4"><title>Chunked-Streaming + Envelope 500 MB: 633.08 MB/s</title></circle>
+<circle cx="718.0" cy="130.2" r="4" fill="#1f77b4"><title>Chunked-Streaming + Envelope 1 GB: 641.99 MB/s</title></circle>
+<polyline points="142.0,267.9 286.0,263.0 430.0,261.9 574.0,261.7 718.0,263.2" fill="none" stroke="#d62728" stroke-width="2.5"/>
+<circle cx="142.0" cy="267.9" r="4" fill="#d62728"><title>In-Memory Buffering 10 MB: 150.36 MB/s</title></circle>
+<circle cx="286.0" cy="263.0" r="4" fill="#d62728"><title>In-Memory Buffering 50 MB: 167.83 MB/s</title></circle>
+<circle cx="430.0" cy="261.9" r="4" fill="#d62728"><title>In-Memory Buffering 100 MB: 171.63 MB/s</title></circle>
+<circle cx="574.0" cy="261.7" r="4" fill="#d62728"><title>In-Memory Buffering 500 MB: 172.65 MB/s</title></circle>
+<circle cx="718.0" cy="263.2" r="4" fill="#d62728"><title>In-Memory Buffering 1 GB: 167.15 MB/s</title></circle>
+<rect x="570" y="31" width="12" height="12" fill="#1f77b4" rx="2"/><text x="588" y="41" font-size="12" fill="#39424e">Chunked-Streaming + Envelope</text>
+<rect x="570" y="49" width="12" height="12" fill="#d62728" rx="2"/><text x="588" y="59" font-size="12" fill="#39424e">In-Memory Buffering</text>
+</svg></figure>
+  <h2>Catatan</h2>
+  <p class="catatan">
+    Ambang koefisien variasi (CV) yang digunakan: 5% sesuai rancangan reliabilitas.
+    Baris berwarna merah menandakan ada iterasi gagal, CV melebihi ambang, integritas SHA-256
+    tidak terpenuhi, atau ditemukan residu plaintext. Skenario <em>konvensional</em> yang gagal
+    dengan status OOM menandakan batas kegagalan in-memory buffering pada ukuran berkas tersebut.
+    Korelasi Pearson dihitung antara ukuran berkas (X1) dan nilai rata-rata tiap metrik (Y),
+    sehingga n = jumlah ukuran berkas yang diuji.
+  </p>
+</main>
+</body>
+</html>

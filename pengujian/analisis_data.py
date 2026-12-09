@@ -60,8 +60,17 @@ def ringkas(grup, ambang_cv):
     for (skenario, ukuran), daftar in sorted(grup.items(), key=lambda item: (item[0][1], item[0][0])):
         valid = [row for row in daftar if row['status'] == 'ok']
         latensi = descriptive([ke_angka(row['latensi_total_s']) for row in valid])
+        enkripsi = descriptive([ke_angka(row['latensi_enkripsi_s']) for row in valid])
+        dekripsi = descriptive([ke_angka(row['latensi_dekripsi_s']) for row in valid])
         memori = descriptive([ke_angka(row['peak_memori_mb']) for row in valid])
         throughput = descriptive([ke_angka(row['throughput_mbps']) for row in valid])
+        throughput_enkripsi = descriptive(
+            [ke_angka(row.get('throughput_enkripsi_mbps')) for row in valid]
+        )
+        throughput_dekripsi = descriptive(
+            [ke_angka(row.get('throughput_dekripsi_mbps')) for row in valid]
+        )
+        residu_iterasi = sum(1 for row in valid if ke_angka(row.get('residu_plaintext')) or 0)
         integritas_lulus = sum(1 for row in valid if row['integritas'] == 'True')
         flag = []
         if len(valid) < len(daftar):
@@ -73,16 +82,118 @@ def ringkas(grup, ambang_cv):
             flag.append(f'CV>{ambang_cv:g}%')
         if integritas_lulus != len(valid):
             flag.append('integritas gagal')
+        if residu_iterasi:
+            flag.append(f'residu {residu_iterasi}')
         hasil.append({
             'skenario': skenario,
             'ukuran_mb': ukuran,
             'n': len(valid),
             'latensi': latensi,
+            'enkripsi': enkripsi,
+            'dekripsi': dekripsi,
             'memori': memori,
             'throughput': throughput,
+            'throughput_enkripsi': throughput_enkripsi,
+            'throughput_dekripsi': throughput_dekripsi,
+            'residu_iterasi': residu_iterasi,
             'integritas': f'{integritas_lulus}/{len(valid)}',
             'flag': ', '.join(flag) or 'OK',
         })
+    return hasil
+
+
+# ==========================================
+# KORELASI PEARSON
+# ==========================================
+def _t_dua_sisi(r, n):
+    """p-value dua sisi untuk r memakai aproksimasi distribusi-t (tanpa scipy)."""
+    if n < 3 or r is None:
+        return None
+    if abs(r) >= 1.0:
+        return 0.0
+    t = abs(r) * math.sqrt((n - 2) / (1 - r * r))
+    df = n - 2
+
+    def densitas(x):
+        return (
+            math.gamma((df + 1) / 2)
+            / (math.sqrt(df * math.pi) * math.gamma(df / 2))
+            * (1 + x * x / df) ** (-(df + 1) / 2)
+        )
+
+    batas = max(200.0, t * 20)
+    langkah = (batas - t) / 2000
+    total = densitas(t) + densitas(batas)
+    for i in range(1, 2000):
+        total += (4 if i % 2 else 2) * densitas(t + i * langkah)
+    ekor = total * langkah / 3
+    return max(0.0, min(1.0, 2 * ekor))
+
+
+def pearson(x, y):
+    """Koefisien korelasi Pearson + r^2, n, dan p-value dua sisi."""
+    pasangan = [
+        (float(a), float(b))
+        for a, b in zip(x, y)
+        if a is not None and b is not None
+    ]
+    n = len(pasangan)
+    if n < 2:
+        return {'r': None, 'r2': None, 'n': n, 'p': None,
+                'catatan': 'data tidak cukup'}
+    xs = [p[0] for p in pasangan]
+    ys = [p[1] for p in pasangan]
+    rata_x = sum(xs) / n
+    rata_y = sum(ys) / n
+    pembilang = sum((a - rata_x) * (b - rata_y) for a, b in pasangan)
+    penyebut_x = math.sqrt(sum((a - rata_x) ** 2 for a in xs))
+    penyebut_y = math.sqrt(sum((b - rata_y) ** 2 for b in ys))
+    if penyebut_x == 0 or penyebut_y == 0:
+        konstan = []
+        if penyebut_y == 0:
+            konstan.append('Y')
+        if penyebut_x == 0:
+            konstan.append('X')
+        return {'r': None, 'r2': None, 'n': n, 'p': None,
+                'catatan': f'{" & ".join(konstan)} konstan (varians 0)'}
+    r = pembilang / (penyebut_x * penyebut_y)
+    return {'r': r, 'r2': r * r, 'n': n, 'p': _t_dua_sisi(r, n), 'catatan': ''}
+
+
+def hitung_korelasi(groups):
+    """Korelasi X1 (ukuran berkas) terhadap Y1/Y2/Y3 per skenario.
+
+    Memakai nilai mean per ukuran (bukan tiap iterasi) agar tidak terjadi
+    pseudo-replikasi: n = jumlah ukuran berkas.
+    """
+    definisi = [
+        ('peak_memori', 'Peak Memory Footprint (MB)'),
+        ('latensi_enkripsi', 'Latensi Enkripsi (detik)'),
+        ('latensi_dekripsi', 'Latensi Dekripsi (detik)'),
+        ('latensi_total', 'Latensi Total (detik)'),
+        ('throughput_enkripsi', 'Throughput Enkripsi (MB/s)'),
+        ('throughput_dekripsi', 'Throughput Dekripsi (MB/s)'),
+    ]
+    hasil = []
+    for skenario in ('usulan', 'konvensional'):
+        milik = sorted(
+            [g for g in groups if g['skenario'] == skenario],
+            key=lambda g: g['ukuran_mb'],
+        )
+        if len(milik) < 2:
+            continue
+        ukuran = [g['ukuran_mb'] for g in milik]
+        nilai = {
+            'peak_memori': [g['memori']['mean'] for g in milik],
+            'latensi_enkripsi': [g['enkripsi']['mean'] for g in milik],
+            'latensi_dekripsi': [g['dekripsi']['mean'] for g in milik],
+            'latensi_total': [g['latensi']['mean'] for g in milik],
+            'throughput_enkripsi': [g['throughput_enkripsi']['mean'] for g in milik],
+            'throughput_dekripsi': [g['throughput_dekripsi']['mean'] for g in milik],
+        }
+        for kunci, label in definisi:
+            stat = pearson(ukuran, nilai[kunci])
+            hasil.append({'skenario': skenario, 'metrik': label, **stat})
     return hasil
 
 
@@ -244,28 +355,60 @@ def buat_tabel(groups):
     for group in groups:
         memori = group['memori']
         latensi = group['latensi']
-        throughput = group['throughput']
+        enkripsi = group['enkripsi']
+        dekripsi = group['dekripsi']
+        throughput_enkripsi = group['throughput_enkripsi']
+        throughput_dekripsi = group['throughput_dekripsi']
         warna = 'class="gagal"' if group['flag'] != 'OK' else ''
         baris.append(
             f'<tr {warna}><td>{html.escape(NAMA_SKENARIO.get(group["skenario"], group["skenario"]))}</td>'
             f'<td>{size_label(group["ukuran_mb"])}</td><td>{group["n"]}</td>'
+            f'<td>{fmt(enkripsi["mean"], 3)} &plusmn; {fmt(enkripsi["sd"], 3)}</td>'
+            f'<td>{fmt(dekripsi["mean"], 3)} &plusmn; {fmt(dekripsi["sd"], 3)}</td>'
             f'<td>{fmt(latensi["mean"], 3)} &plusmn; {fmt(latensi["sd"], 3)}</td>'
             f'<td>{fmt(latensi["cv_pct"], 2)}</td>'
             f'<td>{fmt(memori["mean"], 1)} &plusmn; {fmt(memori["sd"], 2)}</td>'
             f'<td>{fmt(memori["cv_pct"], 2)}</td>'
-            f'<td>{fmt(throughput["mean"], 1)}</td>'
-            f'<td>{group["integritas"]}</td><td>{html.escape(group["flag"])}</td></tr>'
+            f'<td>{fmt(throughput_enkripsi["mean"], 1)}</td>'
+            f'<td>{fmt(throughput_dekripsi["mean"], 1)}</td>'
+            f'<td>{group["integritas"]}</td><td>{group["residu_iterasi"]}</td>'
+            f'<td>{html.escape(group["flag"])}</td></tr>'
         )
     return (
         '<table><thead><tr><th>Skenario</th><th>Ukuran</th><th>n</th>'
-        '<th>Latensi (s)<br>mean &plusmn; SD</th><th>CV latensi (%)</th>'
+        '<th>Latensi enkripsi (s)<br>mean &plusmn; SD</th>'
+        '<th>Latensi dekripsi (s)<br>mean &plusmn; SD</th>'
+        '<th>Latensi total (s)<br>mean &plusmn; SD</th><th>CV latensi (%)</th>'
         '<th>Peak memori (MB)<br>mean &plusmn; SD</th><th>CV memori (%)</th>'
-        '<th>Throughput (MB/s)</th><th>Integritas</th><th>Status</th>'
+        '<th>Throughput enkripsi (MB/s)</th><th>Throughput dekripsi (MB/s)</th>'
+        '<th>Integritas</th><th>Residu</th><th>Status</th>'
         '</tr></thead><tbody>' + ''.join(baris) + '</tbody></table>'
     )
 
 
-def buat_laporan(groups, metadata, output_dir, ambang_cv):
+def buat_tabel_korelasi(korelasi):
+    baris = []
+    for item in korelasi:
+        r = item['r']
+        p = item['p']
+        awal, akhir = ('<tr class="gagal">', '</tr>') if item.get('catatan') else ('<tr>', '</tr>')
+        baris.append(
+            f'{awal}<td>{html.escape(NAMA_SKENARIO.get(item["skenario"], item["skenario"]))}</td>'
+            f'<td>{html.escape(item["metrik"])}</td>'
+            f'<td>{fmt(r, 4)}</td>'
+            f'<td>{fmt(item["r2"], 4)}</td>'
+            f'<td>{fmt(p, 4)}</td>'
+            f'<td>{item["n"]}</td>'
+            f'<td>{html.escape(item.get("catatan", "")) or "&mdash;"}</td>{akhir}'
+        )
+    return (
+        '<table><thead><tr><th>Skenario</th><th>Metrik (Y)</th>'
+        '<th>r (X1: ukuran)</th><th>r&sup2;</th><th>p-value</th><th>n (ukuran)</th><th>Catatan</th>'
+        '</tr></thead><tbody>' + ''.join(baris) + '</tbody></table>'
+    )
+
+
+def buat_laporan(groups, metadata, output_dir, ambang_cv, korelasi=None):
     labels = sorted({group['ukuran_mb'] for group in groups})
     label_teks = [size_label(ukuran) for ukuran in labels]
 
@@ -285,11 +428,23 @@ def buat_laporan(groups, metadata, output_dir, ambang_cv):
     grafik = '\n'.join([
         svg_batang('Peak Memory Footprint', label_teks, deret('memori', 'mean'), 'MB',
                    'Peak memori'),
+        svg_garis('Latensi Enkripsi', label_teks, deret('enkripsi', 'mean'), 'detik',
+                  'Latensi enkripsi'),
+        svg_garis('Latensi Dekripsi', label_teks, deret('dekripsi', 'mean'), 'detik',
+                  'Latensi dekripsi'),
         svg_garis('Latensi Pemrosesan Total', label_teks, deret('latensi', 'mean'), 'detik',
-                  'Latensi'),
-        svg_garis('Throughput Pemrosesan', label_teks, deret('throughput', 'mean'), 'MB/s',
-                  'Throughput'),
+                  'Latensi total'),
+        svg_garis('Throughput Enkripsi', label_teks, deret('throughput_enkripsi', 'mean'),
+                  'MB/s', 'Throughput enkripsi'),
+        svg_garis('Throughput Dekripsi', label_teks, deret('throughput_dekripsi', 'mean'),
+                  'MB/s', 'Throughput dekripsi'),
     ])
+
+    korelasi_html = (
+        f'<h2>Korelasi Pearson (X1 &rarr; Y)</h2>'
+        f'{buat_tabel_korelasi(korelasi or [])}'
+        if korelasi else ''
+    )
 
     meta_rows = ''.join(
         f'<tr><th>{html.escape(str(k))}</th><td>{html.escape(str(v))}</td></tr>'
@@ -329,14 +484,17 @@ def buat_laporan(groups, metadata, output_dir, ambang_cv):
   <table>{meta_rows}</table>
   <h2>Tabel Komparatif</h2>
   {buat_tabel(groups)}
+  {korelasi_html}
   <h2>Grafik</h2>
   {grafik}
   <h2>Catatan</h2>
   <p class="catatan">
     Ambang koefisien variasi (CV) yang digunakan: {ambang_cv:g}% sesuai rancangan reliabilitas.
-    Baris berwarna merah menandakan ada iterasi gagal, CV melebihi ambang, atau integritas SHA-256
-    tidak terpenuhi. Skenario <em>konvensional</em> yang gagal dengan status OOM menandakan batas
-    kegagalan in-memory buffering pada ukuran berkas tersebut.
+    Baris berwarna merah menandakan ada iterasi gagal, CV melebihi ambang, integritas SHA-256
+    tidak terpenuhi, atau ditemukan residu plaintext. Skenario <em>konvensional</em> yang gagal
+    dengan status OOM menandakan batas kegagalan in-memory buffering pada ukuran berkas tersebut.
+    Korelasi Pearson dihitung antara ukuran berkas (X1) dan nilai rata-rata tiap metrik (Y),
+    sehingga n = jumlah ukuran berkas yang diuji.
   </p>
 </main>
 </body>
@@ -345,7 +503,7 @@ def buat_laporan(groups, metadata, output_dir, ambang_cv):
     (output_dir / 'laporan.html').write_text(dokumen, encoding='utf-8')
 
 
-def buat_markdown(groups, metadata, ambang_cv):
+def buat_markdown(groups, metadata, ambang_cv, korelasi=None):
     baris = [
         '# Laporan Benchmark Arsitektur Enkripsi',
         '',
@@ -354,20 +512,37 @@ def buat_markdown(groups, metadata, ambang_cv):
         f"- Iterasi: {metadata.get('iterasi', '-')} (+ {metadata.get('warmup', 0)} warm-up)",
         f"- Ambang CV: {ambang_cv:g}%",
         '',
-        '| Skenario | Ukuran | n | Latensi (s) | SD | CV% | Peak (MB) | SD | CV% '
-        '| Throughput (MB/s) | Integritas | Status |',
-        '|---|---|---|---|---|---|---|---|---|---|---|---|',
+        '## Tabel Komparatif',
+        '',
+        '| Skenario | Ukuran | n | Latensi enc (s) | Latensi dec (s) | Latensi total (s) | CV% '
+        '| Peak (MB) | CV% | Thpt enc (MB/s) | Thpt dec (MB/s) | Integritas | Residu | Status |',
+        '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|',
     ]
     for group in groups:
         baris.append(
             f"| {NAMA_SKENARIO.get(group['skenario'], group['skenario'])} "
             f"| {size_label(group['ukuran_mb'])} | {group['n']} "
-            f"| {fmt(group['latensi']['mean'], 3)} | {fmt(group['latensi']['sd'], 3)} "
-            f"| {fmt(group['latensi']['cv_pct'], 2)} | {fmt(group['memori']['mean'], 1)} "
-            f"| {fmt(group['memori']['sd'], 2)} | {fmt(group['memori']['cv_pct'], 2)} "
-            f"| {fmt(group['throughput']['mean'], 1)} | {group['integritas']} "
-            f"| {group['flag']} |"
+            f"| {fmt(group['enkripsi']['mean'], 3)} | {fmt(group['dekripsi']['mean'], 3)} "
+            f"| {fmt(group['latensi']['mean'], 3)} | {fmt(group['latensi']['cv_pct'], 2)} "
+            f"| {fmt(group['memori']['mean'], 1)} | {fmt(group['memori']['cv_pct'], 2)} "
+            f"| {fmt(group['throughput_enkripsi']['mean'], 1)} "
+            f"| {fmt(group['throughput_dekripsi']['mean'], 1)} "
+            f"| {group['integritas']} | {group['residu_iterasi']} | {group['flag']} |"
         )
+    if korelasi:
+        baris += [
+            '',
+            '## Korelasi Pearson (X1 ukuran berkas -> Y)',
+            '',
+            '| Skenario | Metrik | r | r^2 | p-value | n | Catatan |',
+            '|---|---|---|---|---|---|---|',
+        ]
+        for item in korelasi:
+            baris.append(
+                f"| {NAMA_SKENARIO.get(item['skenario'], item['skenario'])} "
+                f"| {item['metrik']} | {fmt(item['r'], 4)} | {fmt(item['r2'], 4)} "
+                f"| {fmt(item['p'], 4)} | {item['n']} | {item.get('catatan', '') or '-'} |"
+            )
     return '\n'.join(baris) + '\n'
 
 
@@ -381,22 +556,39 @@ def main(argv=None):
     direktori = Path(args.direktori).resolve()
     raw_path = direktori / 'raw.csv'
     if not raw_path.is_file():
-        raise SystemExit(f'raw.csv tidak ditemukan di {direktori}')
+        raise SystemExit(
+            f'raw.csv tidak ditemukan di {direktori}.\n'
+            'raw.csv ditulis setelah minimal satu iterasi benchmark selesai. '
+            'Jika benchmark dibatalkan sebelum iterasi pertama kelar, belum ada data. '
+            'Jalankan ulang benchmark (raw.csv parsial tetap disimpan selama berjalan), '
+            'atau arahkan ke direktori run lain.'
+        )
 
     baris = baca_csv(raw_path)
     groups = ringkas(kelompokkan(baris), args.cv_threshold)
+    korelasi = hitung_korelasi(groups)
 
     meta_path = direktori / 'meta.json'
     metadata = json.loads(meta_path.read_text(encoding='utf-8')) if meta_path.is_file() else {}
 
-    buat_laporan(groups, metadata, direktori, args.cv_threshold)
+    buat_laporan(groups, metadata, direktori, args.cv_threshold, korelasi)
     (direktori / 'ringkasan.md').write_text(
-        buat_markdown(groups, metadata, args.cv_threshold), encoding='utf-8'
+        buat_markdown(groups, metadata, args.cv_threshold, korelasi), encoding='utf-8'
+    )
+    (direktori / 'korelasi.json').write_text(
+        json.dumps(korelasi, indent=2, ensure_ascii=False), encoding='utf-8'
     )
 
     print(f'{len(baris)} baris mentah, {len(groups)} grup')
     print(f'Laporan HTML: {direktori / "laporan.html"}')
     print(f'Ringkasan MD: {direktori / "ringkasan.md"}')
+    print(f'Korelasi JSON: {direktori / "korelasi.json"}')
+    for item in korelasi:
+        catatan = f" [{item['catatan']}]" if item.get('catatan') else ''
+        print(
+            f"  r({item['skenario']}, {item['metrik']}) = {fmt(item['r'], 4)} "
+            f"(r2={fmt(item['r2'], 4)}, p={fmt(item['p'], 4)}, n={item['n']}){catatan}"
+        )
     gagal = [g for g in groups if g['flag'] != 'OK']
     if gagal:
         print(f'{len(gagal)} grup memiliki flag (lihat tabel).')

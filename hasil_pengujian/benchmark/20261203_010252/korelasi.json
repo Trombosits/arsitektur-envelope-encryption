@@ -1,0 +1,110 @@
+[
+  {
+    "skenario": "usulan",
+    "metrik": "Peak Memory Footprint (MB)",
+    "r": 0.5815405431231981,
+    "r2": 0.33818940329602426,
+    "n": 5,
+    "p": 0.3037194039033038,
+    "catatan": ""
+  },
+  {
+    "skenario": "usulan",
+    "metrik": "Latensi Enkripsi (detik)",
+    "r": 0.9997847777450054,
+    "r2": 0.9995696018106298,
+    "n": 5,
+    "p": 3.7896254770679266e-06,
+    "catatan": ""
+  },
+  {
+    "skenario": "usulan",
+    "metrik": "Latensi Dekripsi (detik)",
+    "r": 0.9999695073311715,
+    "r2": 0.9999390155921459,
+    "n": 5,
+    "p": 2.0210205963361738e-07,
+    "catatan": ""
+  },
+  {
+    "skenario": "usulan",
+    "metrik": "Latensi Total (detik)",
+    "r": 0.9999181860396072,
+    "r2": 0.9998363787727386,
+    "n": 5,
+    "p": 8.882093859135127e-07,
+    "catatan": ""
+  },
+  {
+    "skenario": "usulan",
+    "metrik": "Throughput Enkripsi (MB/s)",
+    "r": 0.47624011295240914,
+    "r2": 0.2268046451849234,
+    "n": 5,
+    "p": 0.4174037082322433,
+    "catatan": ""
+  },
+  {
+    "skenario": "usulan",
+    "metrik": "Throughput Dekripsi (MB/s)",
+    "r": 0.7398161726005112,
+    "r2": 0.5473279692412695,
+    "n": 5,
+    "p": 0.15294405453499677,
+    "catatan": ""
+  },
+  {
+    "skenario": "konvensional",
+    "metrik": "Peak Memory Footprint (MB)",
+    "r": 0.9999038638365487,
+    "r2": 0.9998077369152594,
+    "n": 5,
+    "p": 1.1313669265883128e-06,
+    "catatan": ""
+  },
+  {
+    "skenario": "konvensional",
+    "metrik": "Latensi Enkripsi (detik)",
+    "r": 0.9999859482940058,
+    "r2": 0.9999718967854619,
+    "n": 5,
+    "p": 6.322258349925577e-08,
+    "catatan": ""
+  },
+  {
+    "skenario": "konvensional",
+    "metrik": "Latensi Dekripsi (detik)",
+    "r": 0.9999895889034235,
+    "r2": 0.9999791779152379,
+    "n": 5,
+    "p": 4.0320286318307284e-08,
+    "catatan": ""
+  },
+  {
+    "skenario": "konvensional",
+    "metrik": "Latensi Total (detik)",
+    "r": 0.9999876411884976,
+    "r2": 0.9999752825297354,
+    "n": 5,
+    "p": 5.2148741265473936e-08,
+    "catatan": ""
+  },
+  {
+    "skenario": "konvensional",
+    "metrik": "Throughput Enkripsi (MB/s)",
+    "r": 0.2301270996378643,
+    "r2": 0.05295848198773552,
+    "n": 5,
+    "p": 0.7095990164342579,
+    "catatan": ""
+  },
+  {
+    "skenario": "konvensional",
+    "metrik": "Throughput Dekripsi (MB/s)",
+    "r": 0.3298435283882518,
+    "r2": 0.10879675321961148,
+    "n": 5,
+    "p": 0.587773623000699,
+    "catatan": ""
+  }
+]

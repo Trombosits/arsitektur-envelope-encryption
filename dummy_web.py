@@ -5,7 +5,7 @@ import os
 import sqlite3
 import time
 from datetime import datetime
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 
 import requests
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -28,6 +28,8 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 UPLOAD_FOLDER = os.getenv('UPLOAD_FOLDER') or os.path.join(BASE_DIR, 'uploads')
 DATABASE_FILE = os.getenv('DATABASE_FILE') or os.path.join(BASE_DIR, 'arsip_dummy.db')
 KMS_URL = os.getenv('KMS_URL', 'http://127.0.0.1:5001').rstrip('/')
+KMS_TOKEN = os.getenv('KMS_TOKEN', '')
+KMS_HEADERS = {'Authorization': f'Bearer {KMS_TOKEN}'} if KMS_TOKEN else {}
 
 PER_PAGE = int(os.getenv('PER_PAGE', '10'))
 MAX_CONTENT_LENGTH = int(os.getenv('MAX_CONTENT_LENGTH', str(2 * 1024 * 1024 * 1024)))
@@ -104,7 +106,7 @@ def init_db():
 def kms_health(timeout=3):
     started = time.monotonic()
     try:
-        response = requests.get(f'{KMS_URL}/kms/health', timeout=timeout)
+        response = requests.get(f'{KMS_URL}/kms/health', headers=KMS_HEADERS, timeout=timeout)
         response.raise_for_status()
         payload = response.json()
     except (requests.RequestException, ValueError) as exc:
@@ -120,6 +122,7 @@ def wrap_dek(dek):
         response = requests.post(
             f'{KMS_URL}/kms/encrypt-dek',
             json={'dek': base64.b64encode(dek).decode('utf-8')},
+            headers=KMS_HEADERS,
             timeout=10,
         )
     except requests.RequestException as exc:
@@ -140,6 +143,7 @@ def unwrap_dek(encrypted_dek, nonce_kek):
         response = requests.post(
             f'{KMS_URL}/kms/decrypt-dek',
             json={'encrypted_dek': encrypted_dek, 'nonce_kek': nonce_kek},
+            headers=KMS_HEADERS,
             timeout=10,
         )
     except requests.RequestException as exc:
@@ -285,11 +289,15 @@ def dashboard():
 
 @app.post('/upload')
 def upload():
-    file = request.files.get('file')
-    if file is None or not file.filename:
-        return error_response('Berkas tidak ditemukan atau nama berkas kosong.', 400)
+    # Berkas dikirim sebagai body mentah (application/octet-stream) agar tidak pernah
+    # disentuh parser multipart Werkzeug, yang men-spool plaintext >500 KB ke disk.
+    nama = unquote(request.headers.get('X-Filename') or '').strip()
+    if not nama:
+        return error_response('Nama berkas tidak dikirim pada header X-Filename.', 400)
+    if request.content_length in (None, 0):
+        return error_response('Berkas kosong.', 400)
 
-    filename = os.path.basename(file.filename.replace('\\', '/')).strip()
+    filename = os.path.basename(nama.replace('\\', '/'))
     filename = ''.join(ch for ch in filename if ch.isprintable())[:255] or 'dokumen'
 
     stored_name = f'{os.urandom(8).hex()}.enc'
@@ -310,7 +318,7 @@ def upload():
     try:
         with open(filepath, 'wb') as output:
             while True:
-                chunk = file.stream.read(CHUNK_SIZE)
+                chunk = request.stream.read(CHUNK_SIZE)
                 if not chunk:
                     break
                 bytes_processed += len(chunk)
@@ -1383,12 +1391,13 @@ SCRIPTS = """
     progressBar.style.width = '0%';
     progressText.textContent = 'Menyiapkan unggahan…';
 
-    var payload = new FormData();
-    payload.append('file', fileInput.files[0]);
+    var payload = fileInput.files[0];
 
     var xhr = new XMLHttpRequest();
     xhr.open('POST', uploadForm.action, true);
     xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+    xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+    xhr.setRequestHeader('X-Filename', encodeURIComponent(payload.name));
 
     xhr.upload.addEventListener('progress', function (progressEvent) {
       if (!progressEvent.lengthComputable) return;
@@ -1833,7 +1842,7 @@ PAGE_TEMPLATE = """
         </button>
       </div>
 
-      <form id="uploadForm" method="post" action="{{ url_for('upload') }}" enctype="multipart/form-data">
+      <form id="uploadForm" method="post" action="{{ url_for('upload') }}">
         <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Pilih berkas untuk diunggah">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 16V4"></path>
@@ -1842,7 +1851,7 @@ PAGE_TEMPLATE = """
           </svg>
           <p class="dropzone__title">Tarik berkas ke sini</p>
           <p class="dropzone__hint">atau <span>pilih dari perangkat</span> · maksimum {{ max_upload_mb }} MB</p>
-          <input type="file" name="file" id="fileInput" hidden required>
+          <input type="file" name="file" id="fileInput" hidden>
         </div>
 
         <div class="selected" id="selectedFile" hidden>

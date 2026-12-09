@@ -1,0 +1,56 @@
+{
+  "waktu": "2026-12-03T01:26:10",
+  "berkas_uji": "/home/agoy/Desktop/Metopen/Dummy_File/100MB.pdf",
+  "sha256_berkas_uji": "75a40b6e7a40059d838ebe547e2fb88401ccb9b70b17d834265ef16b27d122ee",
+  "ukuran_mb": 100,
+  "iterasi": 3,
+  "variabel": "Y4 - Status Zero-Footprint",
+  "hasil": [
+    {
+      "iterasi": 1,
+      "berkas_uji": "100MB.pdf",
+      "ukuran_mb": 100,
+      "nama_unggahan": "uji-zero-footprint-53bfe397443f.pdf",
+      "status_unggah": 200,
+      "durasi_unggah_s": 0.648,
+      "plaintext_pernah_ke_disk": false,
+      "byte_plaintext_terpantau_maks": 0,
+      "jumlah_sampel_pemantauan": 56,
+      "temuan": [],
+      "residu_setelah_unggah": [],
+      "integritas_sha256": true,
+      "y4_zero_footprint": 1
+    },
+    {
+      "iterasi": 2,
+      "berkas_uji": "100MB.pdf",
+      "ukuran_mb": 100,
+      "nama_unggahan": "uji-zero-footprint-0c1e5b7a2fab.pdf",
+      "status_unggah": 200,
+      "durasi_unggah_s": 0.619,
+      "plaintext_pernah_ke_disk": false,
+      "byte_plaintext_terpantau_maks": 0,
+      "jumlah_sampel_pemantauan": 55,
+      "temuan": [],
+      "residu_setelah_unggah": [],
+      "integritas_sha256": true,
+      "y4_zero_footprint": 1
+    },
+    {
+      "iterasi": 3,
+      "berkas_uji": "100MB.pdf",
+      "ukuran_mb": 100,
+      "nama_unggahan": "uji-zero-footprint-e7a891bc49e3.pdf",
+      "status_unggah": 200,
+      "durasi_unggah_s": 0.588,
+      "plaintext_pernah_ke_disk": false,
+      "byte_plaintext_terpantau_maks": 0,
+      "jumlah_sampel_pemantauan": 53,
+      "temuan": [],
+      "residu_setelah_unggah": [],
+      "integritas_sha256": true,
+      "y4_zero_footprint": 1
+    }
+  ],
+  "y4_zero_footprint": 1
+}

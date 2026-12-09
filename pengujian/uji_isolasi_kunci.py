@@ -27,6 +27,7 @@ import sys
 import time
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import quote
 
 import requests
 
@@ -50,8 +51,12 @@ def unggah(port, path, nama):
     with open(path, 'rb') as handle:
         return requests.post(
             f'http://127.0.0.1:{port}/upload',
-            files={'file': (nama, handle, 'application/octet-stream')},
-            headers={'X-Requested-With': 'XMLHttpRequest'},
+            data=handle,
+            headers={
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-Filename': quote(nama),
+                'Content-Type': 'application/octet-stream',
+            },
             timeout=1800,
         )
 
@@ -125,6 +130,8 @@ def main(argv=None):
     parser.add_argument('--iterations', type=int, default=1, help='Jumlah pengulangan (default: 1)')
     parser.add_argument('--output', default='hasil_pengujian/isolasi_kunci',
                         help='Direktori keluaran')
+    parser.add_argument('--app-module', default='dummy_web',
+                        help='Modul aplikasi web yang diuji (default: dummy_web)')
     args = parser.parse_args(argv)
 
     fixture_path = resolve_dummy(args.dummy_dir, args.size, args.ext)
@@ -154,6 +161,8 @@ def main(argv=None):
         tmpdir=workspace['tmp'],
         upload_dir=workspace['uploads'],
         database_file=workspace['database'],
+        app_module=args.app_module,
+        kms_token=kms.token,
     )
 
     hasil = []
@@ -174,7 +183,8 @@ def main(argv=None):
         print('\nSimulasi breach: KMS dimatikan dan dijalankan ulang dengan KEK berbeda...', flush=True)
         kms.stop()
         waktu = time.monotonic()
-        kms = start_kms(kms_port, workspace['logs'] / 'kms_rotasi.log', kek_hex=kek_rotasi_hex)
+        kms = start_kms(kms_port, workspace['logs'] / 'kms_rotasi.log',
+                        kek_hex=kek_rotasi_hex, token=kms.token)
         status_setelah_rotasi = unduh_status(web.port, file_id)
         durasi = time.monotonic() - waktu
         print(

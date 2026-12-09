@@ -2,6 +2,7 @@
 
 import hashlib
 import os
+import secrets
 import socket
 import statistics
 import subprocess
@@ -75,6 +76,28 @@ def available_ram_mb():
     return None
 
 
+def peak_rss_mb(pid):
+    """Peak RSS proses (VmHWM) dalam MB, atau None bila /proc tidak terbaca."""
+    try:
+        with open(f'/proc/{pid}/status') as handle:
+            for line in handle:
+                if line.startswith('VmHWM:'):
+                    return int(line.split()[1]) / 1024.0
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+def reset_peak_rss(pid):
+    """Reset VmHWM proses ke RSS saat ini lewat /proc/<pid>/clear_refs."""
+    try:
+        with open(f'/proc/{pid}/clear_refs', 'w') as handle:
+            handle.write('5')
+        return True
+    except OSError:
+        return False
+
+
 def free_port():
     with socket.socket() as sock:
         sock.bind(('127.0.0.1', 0))
@@ -122,12 +145,22 @@ KMS_CODE = (
     "kms.app.run(host='127.0.0.1', port=int(os.environ['PORT']), debug=False)\n"
 )
 
-WEB_CODE = (
-    "import os, dummy_web\n"
-    "dummy_web.init_db()\n"
-    "dummy_web.app.run(host='127.0.0.1', port=int(os.environ['PORT']), "
-    "debug=False, threaded=True)\n"
-)
+
+def web_code(app_module='dummy_web'):
+    return (
+        "import os\n"
+        "if os.environ.get('RLIMIT_MB'):\n"
+        "    import resource\n"
+        "    _batas = int(os.environ['RLIMIT_MB']) * 1024 * 1024\n"
+        "    resource.setrlimit(resource.RLIMIT_AS, (_batas, _batas))\n"
+        f"import {app_module}\n"
+        f"{app_module}.init_db()\n"
+        f"{app_module}.app.run(host='127.0.0.1', port=int(os.environ['PORT']), "
+        "debug=False, threaded=True)\n"
+    )
+
+
+WEB_CODE = web_code()
 
 
 class Server:
@@ -168,8 +201,20 @@ class Server:
                 self.proc.wait(timeout=10)
             except subprocess.TimeoutExpired:
                 self.proc.kill()
-                self.proc.wait(timeout=5)
-        self._log.close()
+                try:
+                    self.proc.wait(timeout=5)
+                except KeyboardInterrupt:
+                    self.proc.kill()
+            except KeyboardInterrupt:
+                self.proc.kill()
+                try:
+                    self.proc.wait(timeout=5)
+                except KeyboardInterrupt:
+                    pass
+        try:
+            self._log.close()
+        except OSError:
+            pass
 
     def __enter__(self):
         return self
@@ -184,19 +229,25 @@ def _env_dasar():
     return env
 
 
-def start_kms(port, log_path, kek_hex=None):
-    env = dict(_env_dasar(), PORT=str(port))
+def start_kms(port, log_path, kek_hex=None, token=None):
+    token = token or secrets.token_hex(32)
+    env = dict(_env_dasar(), PORT=str(port), KMS_TOKEN=token)
     if kek_hex:
         env['TEST_KEK_HEX'] = kek_hex
     server = Server('kms', KMS_CODE, port, env, log_path)
-    if not wait_http(f'http://127.0.0.1:{port}/kms/health'):
-        detail = server.tail(800)
+    server.token = token
+    try:
+        if not wait_http(f'http://127.0.0.1:{port}/kms/health'):
+            detail = server.tail(800)
+            raise RuntimeError(f'KMS gagal siap pada port {port}.\n{detail}')
+    except BaseException:
         server.stop()
-        raise RuntimeError(f'KMS gagal siap pada port {port}.\n{detail}')
+        raise
     return server
 
 
-def start_web(port, log_path, kms_url, tmpdir, upload_dir, database_file):
+def start_web(port, log_path, kms_url, tmpdir, upload_dir, database_file,
+              app_module='dummy_web', rlimit_mb=0, kms_token=None):
     env = dict(
         _env_dasar(),
         PORT=str(port),
@@ -205,11 +256,18 @@ def start_web(port, log_path, kms_url, tmpdir, upload_dir, database_file):
         UPLOAD_FOLDER=str(upload_dir),
         DATABASE_FILE=str(database_file),
     )
-    server = Server('web', WEB_CODE, port, env, log_path)
-    if not wait_http(f'http://127.0.0.1:{port}/'):
-        detail = server.tail(1500)
+    if kms_token:
+        env['KMS_TOKEN'] = kms_token
+    if rlimit_mb:
+        env['RLIMIT_MB'] = str(int(rlimit_mb))
+    server = Server('web', web_code(app_module), port, env, log_path)
+    try:
+        if not wait_http(f'http://127.0.0.1:{port}/'):
+            detail = server.tail(1500)
+            raise RuntimeError(f'Aplikasi web gagal siap pada port {port}.\n{detail}')
+    except BaseException:
         server.stop()
-        raise RuntimeError(f'Aplikasi web gagal siap pada port {port}.\n{detail}')
+        raise
     return server
 
 

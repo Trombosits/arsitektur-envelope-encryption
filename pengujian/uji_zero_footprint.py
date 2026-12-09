@@ -28,6 +28,7 @@ import threading
 import time
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import quote
 
 import requests
 
@@ -148,8 +149,12 @@ def unggah(port, path, nama):
     with open(path, 'rb') as handle:
         return requests.post(
             f'http://127.0.0.1:{port}/upload',
-            files={'file': (nama, handle, 'application/octet-stream')},
-            headers={'X-Requested-With': 'XMLHttpRequest'},
+            data=handle,
+            headers={
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-Filename': quote(nama),
+                'Content-Type': 'application/octet-stream',
+            },
             timeout=1800,
         )
 
@@ -227,6 +232,8 @@ def main(argv=None):
                         help='Interval sampling pemantau dalam detik (default: 0.02)')
     parser.add_argument('--output', default='hasil_pengujian/zero_footprint',
                         help='Direktori keluaran')
+    parser.add_argument('--app-module', default='dummy_web',
+                        help='Modul aplikasi web yang diuji (default: dummy_web)')
     parser.add_argument('--simpan-artefak', action='store_true',
                         help='Pertahankan ciphertext hasil unggahan di direktori kerja')
     args = parser.parse_args(argv)
@@ -261,6 +268,8 @@ def main(argv=None):
         tmpdir=workspace['tmp'],
         upload_dir=workspace['uploads'],
         database_file=workspace['database'],
+        app_module=args.app_module,
+        kms_token=kms.token,
     )
 
     hasil = []

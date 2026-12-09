@@ -1,0 +1,92 @@
+{
+  "waktu": "2026-12-03T01:26:31",
+  "berkas_uji": "/home/agoy/Desktop/Metopen/Dummy_File/10MB.pdf",
+  "sha256_berkas_uji": "b49957e67ef72c5c19cec85e61e90641eefbd6f5e892392e295104de8c49b135",
+  "ukuran_mb": 10,
+  "iterasi": 3,
+  "variabel": "Y5 - Status Isolasi Kunci (KEK)",
+  "kek_hex_uji": "334c8a4910e02a307e6642b22cc60d4a147627f95a56c03278045cf955cc850d",
+  "hasil": [
+    {
+      "iterasi": 1,
+      "berkas_uji": "10MB.pdf",
+      "ukuran_mb": 10,
+      "nama_unggahan": "uji-isolasi-kunci-21e5c49a9aba.pdf",
+      "file_id": 1,
+      "dek_terbungkus_di_database": true,
+      "nonce_kek_di_database": true,
+      "unduh_sebelum_breach": 200,
+      "kek_di_memori_web": [],
+      "kek_di_memori_kms": [
+        "[anonim]@0x7f1d077df000",
+        "[heap]@0x55a0c3653000"
+      ],
+      "kek_di_disk": [],
+      "kontrol_nama_berkas_di_memori_web": [
+        "[anonim]@0x7f1c18000000",
+        "[anonim]@0x7f1c1e715000"
+      ],
+      "kontrol_dek_terbungkus_di_memori_web": [
+        "[anonim]@0x7f1c18000000"
+      ]
+    },
+    {
+      "iterasi": 2,
+      "berkas_uji": "10MB.pdf",
+      "ukuran_mb": 10,
+      "nama_unggahan": "uji-isolasi-kunci-dc89a9ed2da5.pdf",
+      "file_id": 2,
+      "dek_terbungkus_di_database": true,
+      "nonce_kek_di_database": true,
+      "unduh_sebelum_breach": 200,
+      "kek_di_memori_web": [],
+      "kek_di_memori_kms": [
+        "[anonim]@0x7f1d077df000",
+        "[heap]@0x55a0c3653000"
+      ],
+      "kek_di_disk": [],
+      "kontrol_nama_berkas_di_memori_web": [
+        "[anonim]@0x7f1c18000000",
+        "[anonim]@0x7f1c1e715000",
+        "[anonim]@0x7f1c209ac000"
+      ],
+      "kontrol_dek_terbungkus_di_memori_web": [
+        "[anonim]@0x7f1c18000000",
+        "[anonim]@0x7f1c1e715000"
+      ]
+    },
+    {
+      "iterasi": 3,
+      "berkas_uji": "10MB.pdf",
+      "ukuran_mb": 10,
+      "nama_unggahan": "uji-isolasi-kunci-f41c49b01ee9.pdf",
+      "file_id": 3,
+      "dek_terbungkus_di_database": true,
+      "nonce_kek_di_database": true,
+      "unduh_sebelum_breach": 200,
+      "kek_di_memori_web": [],
+      "kek_di_memori_kms": [
+        "[anonim]@0x7f1d077df000",
+        "[heap]@0x55a0c3653000"
+      ],
+      "kek_di_disk": [],
+      "kontrol_nama_berkas_di_memori_web": [
+        "[anonim]@0x7f1c18000000",
+        "[anonim]@0x7f1c1e715000"
+      ],
+      "kontrol_dek_terbungkus_di_memori_web": [
+        "[anonim]@0x7f1c18000000",
+        "[anonim]@0x7f1c1e715000"
+      ]
+    }
+  ],
+  "ringkasan": {
+    "kek_absen_di_memori_web": true,
+    "kek_ada_di_memori_kms": true,
+    "kek_absen_di_disk": true,
+    "unduh_normal_sebelum_breach": true,
+    "status_unduh_setelah_rotasi_kek": 503,
+    "gagal_didekripsi_setelah_rotasi": true
+  },
+  "y5_isolasi_kunci": 1
+}
